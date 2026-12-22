@@ -1,0 +1,26 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pytest
+      - run: pytest -q
+      - name: Evaluation gate (fails if detection quality regresses)
+        run: |
+          export PYTHONPATH=src
+          python -m dqcontrol evaluate
+          python -m dqcontrol gate
+      - name: End-to-end demo (clean data passes, dirty data is blocked)
+        run: |
+          export PYTHONPATH=src
+          python -m dqcontrol generate
+          python -m dqcontrol run --data data/clean
+          ! python -m dqcontrol run --data data/dirty --quarantine quarantine

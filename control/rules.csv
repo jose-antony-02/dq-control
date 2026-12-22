@@ -1,0 +1,11 @@
+rule_id,table,column,check,params,severity
+R01,customers,email,not_null,,error
+R02,customers,email,regex,pattern=^[^@\s]+@[^@\s]+\.[a-z]{2}[a-z]*$,error
+R03,customers,customer_id,unique,,error
+R04,customers,country,allowed_values,values=IN|GB|US|AE|DE,error
+R05,customers,signup_date,date_not_future,as_of=2026-01-01,error
+R06,customers,customer_id,row_count_min,min=100,warn
+R07,orders,amount,range,min=0.01;max=100000,error
+R08,orders,customer_id,referential,ref=customers.customer_id,error
+R09,orders,status,allowed_values,values=placed|shipped|delivered|cancelled,error
+R10,orders,order_id,unique,,error

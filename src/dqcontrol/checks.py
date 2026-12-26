@@ -5,6 +5,7 @@ A table-level failure is reported as {-1}. Blank values are skipped by every che
 """
 from __future__ import annotations
 
+import operator
 import re
 from datetime import date
 from typing import Callable
@@ -98,3 +99,31 @@ def referential(rows, col, p, ctx):
 @check("row_count_min")
 def row_count_min(rows, col, p, ctx):
     return {-1} if len(rows) < int(p["min"]) else set()
+
+
+OPERATORS = {">=": operator.ge, ">": operator.gt, "<=": operator.le, "<": operator.lt, "==": operator.eq}
+
+
+def _comparable(a: str, b: str):
+    """Read both values the same way: as numbers, else as ISO dates."""
+    for parse in (float, date.fromisoformat):
+        try:
+            return parse(a), parse(b)
+        except ValueError:
+            pass
+    return None
+
+
+@check("compare")
+def compare(rows, col, p, ctx):
+    """Fails a row when `column op other` is false, for example ship_date >= order_date."""
+    op, other = OPERATORS[p["op"]], p["other"]
+    bad = set()
+    for i, r in enumerate(rows):
+        a, b = _v(r, col), _v(r, other)
+        if not a or not b:
+            continue
+        pair = _comparable(a, b)
+        if pair is None or not op(*pair):
+            bad.add(i)
+    return bad

@@ -43,6 +43,7 @@ R07,orders,amount,range,min=0.01;max=100000,error
 | `range` | a non-blank value is outside `min`/`max`, or is not a number |
 | `date_not_future` | a date is after `as_of`, or is not a valid date |
 | `referential` | a non-blank value does not exist in another table's column |
+| `compare` | `column op other` is false for two columns of the same row, such as `ship_date >= order_date` (`other=order_date;op=>=`; numbers or ISO dates) |
 | `row_count_min` | the table has fewer rows than `min` |
 
 Blank values are skipped by every check except `not_null`, so one problem is reported by one rule instead of by all of them. `error` rules block the run; `warn` rules are reported only.
@@ -98,7 +99,7 @@ Every run writes to `audit.db` (SQLite): a `runs` table and a `results` table wi
 ## Limitations
 
 - The evaluation data is synthetic and the defects are ones I chose. Recall numbers describe this generator, not your data. What transfers is the method: inject known defects, count what is caught, count false alarms.
-- Rules are deterministic row checks. There is no cross-column logic (for example, "ship date must follow order date"), no statistical drift detection and no streaming mode.
+- Rules are deterministic row checks. Cross-column logic is limited to comparing two columns of the same row. There is no statistical drift detection and no streaming mode.
 - Tables are read fully into memory, which is fine for files in the hundreds of thousands of rows and not beyond.
 - The `unique` check flags the second and later occurrences, so which copy is "the duplicate" depends on row order.
 

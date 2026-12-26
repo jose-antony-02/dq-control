@@ -30,6 +30,17 @@ def test_basic_checks():
     assert CHECKS["row_count_min"](rows("a"), "x", {"min": "5"}, {}) == {-1}
 
 
+def test_compare_two_columns():
+    orders = [{"ship": "2025-01-05", "order": "2025-01-01"},
+              {"ship": "2024-12-30", "order": "2025-01-01"},
+              {"ship": "", "order": "2025-01-01"},
+              {"ship": "soon", "order": "2025-01-01"}]
+    assert CHECKS["compare"](orders, "ship", {"op": ">=", "other": "order"}, {}) == {1, 3}
+    numbers = [{"paid": "9", "total": "10"}, {"paid": "11", "total": "10"}]
+    assert CHECKS["compare"](numbers, "paid", {"op": "<=", "other": "total"}, {}) == {1}
+    assert parse_params("other=order;op=>=") == {"other": "order", "op": ">="}
+
+
 def test_blank_values_are_reported_once_not_by_every_rule():
     assert CHECKS["regex"](rows(""), "x", {"pattern": "^a$"}, {}) == set()
 
